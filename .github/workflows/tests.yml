@@ -1,0 +1,36 @@
+name: FILM! sprint 16
+
+on:
+  push:
+  pull_request:
+
+env:
+  DIR_TESTS: /tmp/tests-migrate-db
+  REP_TESTS: https://git.sourcecraft.dev/practicum/tests-migrate-db.git
+
+jobs:
+  test_backend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22.23.5'
+    - name: Get testing lib
+      run: git clone --branch sprint-16-v1 --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
+    - name: Run structure and lint checks
+      run: bash "$DIR_TESTS/bin/backend.sh"
+
+  test_endpoints:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22.23.5'
+    - name: Get testing lib
+      run: git clone --branch sprint-16-v1 --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
+    - name: Start backend with PostgreSQL
+      run: bash "$DIR_TESTS/bin/start_project.sh"
+    - name: Run Playwright API checks
+      run: bash "$DIR_TESTS/bin/endpoints.sh" --project=postgres
